@@ -4,6 +4,8 @@
 # 2. Published 3.4 (and older) artifacts in pdf/ are untouched since the v3.4 tag, if the tag exists.
 # 3. generate.sh and generate.js agree byte for byte, with and without Components.
 # 4. Bad Component input is rejected by both generators.
+# 5. A newline or carriage return in -c/-p/-y/-t/-k is rejected by both
+#    generators (tests/redteam-multiline-values.sh).
 set -u
 FAIL=0
 fail() { echo "FAIL: $*"; FAIL=1; }
@@ -92,5 +94,7 @@ sh generate.sh -y 1 -c h -p p -s unconditional 2>/dev/null | grep -q "Contract R
 # SPDX string and Release statement for the worked example
 S=$(sh generate.sh -r -s unconditional -C "snifrig-fix=paid:fix/**")
 [ "$S" = "UFL 3.8, Operational Scope: Unconditional; Component snifrig-fix: Paid (LicenseRef-UFL-3.8-U.P-snifrig-fix)" ] && ok "release statement" || fail "release statement: $S"
+
+sh tests/redteam-multiline-values.sh || fail "redteam-multiline-values.sh"
 
 [ "$FAIL" = 0 ] && echo "ALL PASS" || { echo "FAILURES"; exit 1; }

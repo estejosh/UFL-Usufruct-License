@@ -971,6 +971,14 @@ function fill(template, year, holder, project, scopeLine, scopeBodyLines, scopeS
 
 function main() {
   const args = parseArgs(process.argv.slice(2));
+  const fail = (m) => { process.stderr.write(m + '\n'); process.exit(1); };
+  const noNewline = (name, v) => { if (/[\r\n]/.test(v)) fail(name + ' may not contain a newline or carriage return.'); };
+
+  noNewline('-y YEAR', args.year || '');
+  noNewline('-c COPYRIGHT HOLDER', args.holder || '');
+  noNewline('-p PROJECT NAME', args.project || '');
+  noNewline('-t THRESHOLD', args.threshold || '');
+  noNewline('-k TOKEN', args.token || '');
 
   const year = args.release ? '' : args.year || prompt('Year: ');
   const holder = args.release ? '' : args.holder || prompt('Copyright holder: ');
@@ -997,7 +1005,6 @@ function main() {
   }
 
   const scope = buildScope(args.scope, threshold, token);
-  const fail = (m) => { process.stderr.write(m + '\n'); process.exit(1); };
   const letters = { 'unconditional': 'U', 'no-competing-service': 'C', 'no-third-party-hosting': 'H', 'noncommercial': 'N', 'seat-limited': 'S', 'institutional': 'I', 'decentralized': 'D', 'paid': 'P' };
   const compScopes = ['unconditional', 'no-competing-service', 'no-third-party-hosting', 'noncommercial', 'paid'];
   let compHdr = '', compStmt = '', suffix = scope.suffix, bodyLines = scope.body, headerLine = scope.line;

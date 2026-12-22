@@ -88,6 +88,24 @@ done
 [ "$RELEASE" = 1 ] || [ -n "$HOLDER" ]  || { printf 'Copyright holder: ' >&2; read -r HOLDER; }
 [ "$RELEASE" = 1 ] || [ -n "$PROJECT" ] || { printf 'Project name: ' >&2; read -r PROJECT; }
 
+# Reject a newline or carriage return in any identity/free-text value: left
+# unchecked, such a value can inject extra license text past the intended
+# field (and breaks the sed substitution below with a raw embedded newline).
+NL='
+'
+CR=$(printf '\r')
+check_no_newline() {
+  case "$2" in
+    *"$NL"*|*"$CR"*)
+      echo "$1 may not contain a newline or carriage return." >&2
+      exit 1
+      ;;
+  esac
+}
+check_no_newline "-y YEAR" "$YEAR"
+check_no_newline "-c COPYRIGHT HOLDER" "$HOLDER"
+check_no_newline "-p PROJECT NAME" "$PROJECT"
+
 case "$SCOPE" in
   unconditional|no-competing-service|no-third-party-hosting|noncommercial|seat-limited|institutional|decentralized|paid) ;;
   *)
@@ -103,9 +121,11 @@ fi
 if [ "$SCOPE" = "institutional" ]; then
   [ -n "$THRESHOLD" ] || { printf 'Free organization threshold (e.g. "25 seats"): ' >&2; read -r THRESHOLD; }
 fi
+check_no_newline "-t THRESHOLD" "$THRESHOLD"
 
 # Decentralized only: the project's native token, if it has one.
 [ -n "$TOKEN" ] || TOKEN="none"
+check_no_newline "-k TOKEN" "$TOKEN"
 if [ "$SCOPE" = "decentralized" ] && [ "$RELEASE" != 1 ]; then
   echo "Note: Decentralized takes effect only if your Software presents the Section 9 click-through before first use. Without it, the Software is licensed as Unconditional." >&2
 fi
